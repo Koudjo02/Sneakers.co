@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro'
 import Navbar from '../components/Navbar.astro'
-import Hero from '../components/Hero.astro'
+import PortalReveal from '../components/PortalReveal.astro'
 import ProductGrid from '../components/ProductGrid.astro'
 import CartDrawer from '../components/CartDrawer.astro'
 ---
@@ -9,7 +9,23 @@ import CartDrawer from '../components/CartDrawer.astro'
 <Base title="Sneaker Co. — Chaussures de sport">
   <Navbar />
   <main>
-    <Hero />
+
+    <PortalReveal
+      lines={['BOUGE VITE.', 'RESTE LÉGER.']}
+      line={0}
+      letter={1}
+      imageSrc="/images/test1.jpg"
+      imageAlt="Chaussure de sport"
+      length={2.5}
+    >
+      <div class="portal-overlay">
+        <h3 class="display portal-headline">Chaussures de sport<br/>choisies pour aller vite.</h3>
+        <p class="portal-sub">
+          Entraînement, route, ville — livraison partout en Côte d'Ivoire.
+        </p>
+      </div>
+    </PortalReveal>
+
     <ProductGrid />
 
     <section id="apropos" class="about-section">
@@ -155,7 +171,6 @@ import CartDrawer from '../components/CartDrawer.astro'
       setCart(getCart().filter((l: any) => l.id !== btn.dataset.id))
     })
 
-    // OUVERTURE / FERMETURE DU PANIER (classe .open sur CartDrawer)
     const openCart = () => {
       drawer.classList.add('open')
       drawer.setAttribute('aria-hidden', 'false')
@@ -175,6 +190,31 @@ import CartDrawer from '../components/CartDrawer.astro'
 </Base>
 
 <style>
+  /* ---- EFFET PORTAIL ---- */
+  .portal-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 5vw 5vw 7vh;
+    background: linear-gradient(0deg, rgba(0,0,0,0.55), transparent 55%);
+    color: #fff;
+  }
+  .portal-headline {
+    font-size: clamp(2.4rem, 6vw, 5.5rem);
+    line-height: 0.92;
+    margin: 0;
+  }
+  .portal-sub {
+    margin: 20px 0 0;
+    max-width: 26rem;
+    font-size: 17px;
+    line-height: 1.5;
+    color: rgba(255,255,255,0.85);
+  }
+
+  /* ---- À PROPOS ---- */
   .about-section {
     background: var(--bg-alt);
     padding: clamp(72px, 9vw, 136px) var(--g);
@@ -277,6 +317,7 @@ import CartDrawer from '../components/CartDrawer.astro'
     color: var(--ink);
   }
 
+  /* ---- CONTACT ---- */
   .contact-section {
     padding: clamp(72px, 9vw, 136px) var(--g);
     text-align: center;
@@ -307,6 +348,7 @@ import CartDrawer from '../components/CartDrawer.astro'
     text-decoration: none;
   }
 
+  /* ---- FOOTER ---- */
   .site-footer {
     padding: 40px var(--g);
     border-top: 1px solid var(--line);
