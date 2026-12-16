@@ -10,7 +10,7 @@ const links = [
   <div id="nav" class="nav-bar">
     <a href="#" class="nav-logo">
       <span class="nav-dot"></span>
-      SNEAKER CO.
+      <span class="nav-logo-text">SNEAKER CO.</span>
     </a>
 
     <nav class="nav-links">
@@ -20,13 +20,12 @@ const links = [
     </nav>
 
     <button type="button" id="cart-btn" class="nav-cart">
-      Panier
+      <span class="nav-cart-text">Panier</span>
       <span id="cart-count" class="nav-count">0</span>
     </button>
   </div>
 </header>
 
-<!-- Espace pour que le contenu ne passe pas sous la navbar -->
 <div class="nav-spacer"></div>
 
 <style>
@@ -36,7 +35,7 @@ const links = [
     left: 0;
     right: 0;
     z-index: 50;
-    padding: 0 16px;
+    padding: 0 12px;
     pointer-events: none;
   }
   .nav-bar {
@@ -44,7 +43,7 @@ const links = [
     max-width: 1200px;
     margin: 0 auto;
     height: 56px;
-    padding: 0 14px;
+    padding: 0 8px 0 14px;
     border-radius: 999px;
     background: rgba(245, 237, 230, 0.85);
     backdrop-filter: blur(14px);
@@ -53,18 +52,25 @@ const links = [
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 16px;
+    gap: 8px;
     transition: box-shadow 0.3s ease;
   }
   .nav-logo {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
     text-decoration: none;
     color: var(--ink);
     font-family: 'Archivo Black', 'Arial Black', sans-serif;
-    font-size: 13px;
-    letter-spacing: 0.08em;
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+    min-width: 0;
+    flex: 0 1 auto;
+  }
+  .nav-logo-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .nav-dot {
     width: 10px;
@@ -105,9 +111,9 @@ const links = [
   .nav-cart {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
     height: 38px;
-    padding: 0 6px 0 16px;
+    padding: 0 6px 0 14px;
     border-radius: 999px;
     border: 0;
     cursor: pointer;
@@ -115,9 +121,11 @@ const links = [
     color: var(--bg);
     font-size: 11px;
     font-weight: 700;
-    letter-spacing: 0.14em;
+    letter-spacing: 0.12em;
     text-transform: uppercase;
     transition: filter 0.2s;
+    white-space: nowrap;
+    flex: none;
   }
   .nav-cart:hover { filter: brightness(1.15); }
   .nav-count {
@@ -133,6 +141,13 @@ const links = [
     font-variant-numeric: tabular-nums;
   }
   .nav-spacer { height: 84px; }
+
+  /* Mobile : cacher le mot "Panier" pour gagner de la place, garder le badge */
+  @media (max-width: 380px) {
+    .nav-cart-text { display: none; }
+    .nav-cart { padding: 0 6px; }
+    .nav-logo { font-size: 11px; }
+  }
 </style>
 
 <script>
@@ -143,7 +158,6 @@ const links = [
   onScroll()
   window.addEventListener('scroll', onScroll, { passive: true })
 
-  // OUVERTURE / FERMETURE DU PANIER
   const drawer = document.getElementById('cart-drawer')
   const openCart = () => {
     if (!drawer) return

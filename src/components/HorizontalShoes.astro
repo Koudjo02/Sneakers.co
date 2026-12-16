@@ -6,10 +6,7 @@ type Slide = {
   bg: string
   color?: string
 }
-
-type Props = {
-  slides?: Slide[]
-}
+type Props = { slides?: Slide[] }
 
 const defaultSlides: Slide[] = [
   { word: 'RUNNING', image: '/images/runner-01.jpg', alt: 'Runner 01', bg: '#1a1614', color: '#f5ede6' },
@@ -18,19 +15,14 @@ const defaultSlides: Slide[] = [
   { word: 'STREET', image: '/images/street-04.jpg', alt: 'Street 04', bg: '#efe4dc', color: '#1a1614' },
   { word: 'SNEAKERS', image: '/images/hero-portal.jpg', alt: 'Sneakers', bg: '#1a1614', color: '#f5ede6' },
 ]
-
 const { slides = defaultSlides } = Astro.props
 ---
 
 <section class="hscroll-root" data-count={slides.length}>
   <ul class="hscroll-track">
     {slides.map((s, i) => (
-      <li
-        class="hscroll-slide"
-        data-index={i}
-        style={`background:${s.bg};color:${s.color ?? '#111'}`}
-      >
-        <h2 class="hscroll-word" data-word={s.word}>{s.word}</h2>
+      <li class="hscroll-slide" data-index={i} style={`background:${s.bg};color:${s.color ?? '#111'}`}>
+        <h2 class="hscroll-word">{s.word}</h2>
         <img class="hscroll-img" src={s.image} alt={s.alt ?? ''} loading="lazy" />
       </li>
     ))}
@@ -38,54 +30,35 @@ const { slides = defaultSlides } = Astro.props
 </section>
 
 <style>
-  .hscroll-root {
-    position: relative;
-    height: calc(100svh + (var(--n) * 100vh));
-  }
+.hscroll-root {
+  position: relative;
+  height: calc(100svh + (var(--n, 4) * 100vh));
+  overflow: clip;
+  max-width: 100vw;
+}
   .hscroll-track {
-    position: sticky;
-    top: 0;
-    height: 100svh;
-    display: flex;
-    list-style: none;
-    margin: 0;
-    padding: 0;
+    position: sticky; top: 0; height: 100svh;
+    display: flex; list-style: none; margin: 0; padding: 0;
     will-change: transform;
   }
   .hscroll-slide {
-    position: relative;
-    flex: none;
-    width: 100vw;
-    height: 100svh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
+    position: relative; flex: none;
+    width: 100dvw; height: 100svh;
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
     overflow: hidden;
   }
   .hscroll-word {
-    position: relative;
-    z-index: 1;
+    position: relative; z-index: 1;
     font-family: 'Archivo Black', 'Arial Black', sans-serif;
     font-weight: 900;
-    font-size: clamp(56px, 18vw, 240px);
-    line-height: 0.9;
-    letter-spacing: -0.04em;
-    margin: 0;
-    white-space: nowrap;
-    bottom: 5vh;
-    text-transform: uppercase;
+    font-size: clamp(44px, 16vw, 220px);
+    line-height: 0.9; letter-spacing: -0.04em; margin: 0;
+    white-space: nowrap; bottom: 5vh; text-transform: uppercase;
   }
   .hscroll-img {
-    position: absolute;
-    bottom: 0;
-    left: 50%;
-    transform: translateX(-50%);
-    width: clamp(280px, 50vw, 550px);
-    height: auto;
-    max-height: 70vh;
-    object-fit: contain;
-    z-index: 2;
+    position: absolute; bottom: 0; left: 50%; transform: translateX(-50%);
+    width: clamp(260px, 50vw, 550px); height: auto; max-height: 70vh;
+    object-fit: contain; z-index: 2;
     filter: drop-shadow(0 30px 50px rgba(0, 0, 0, 0.25));
   }
   @media (max-width: 640px) {
@@ -93,18 +66,12 @@ const { slides = defaultSlides } = Astro.props
   }
   @media (prefers-reduced-motion: reduce) {
     .hscroll-root { height: auto; }
-    .hscroll-track {
-      position: static;
-      flex-direction: column;
-      height: auto;
-      transform: none !important;
-    }
+    .hscroll-track { position: static; flex-direction: column; height: auto; transform: none !important; }
     .hscroll-slide { width: 100%; }
   }
 </style>
 
 <script>
-  import Lenis from 'lenis'
   import { animate, scroll } from 'motion'
 
   const root = document.querySelector<HTMLElement>('.hscroll-root')
@@ -112,23 +79,9 @@ const { slides = defaultSlides } = Astro.props
     const ul = root.querySelector<HTMLUListElement>('.hscroll-track')!
     const items = root.querySelectorAll<HTMLLIElement>('.hscroll-slide')
     const n = items.length
-
     root.style.setProperty('--n', String(n))
 
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const lenis = new Lenis({
-      duration: 1.2,
-      easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      smoothWheel: true,
-      wheelMultiplier: 1,
-      touchMultiplier: 2,
-    })
-    function raf(time: number) {
-      lenis.raf(time)
-      requestAnimationFrame(raf)
-    }
-    requestAnimationFrame(raf)
-
     if (!reduced) {
       const controls = animate(
         ul,
@@ -153,16 +106,5 @@ const { slides = defaultSlides } = Astro.props
         )
       })
     }
-
-    document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach((a) => {
-      a.addEventListener('click', (e) => {
-        const href = a.getAttribute('href')
-        if (!href || href === '#') return
-        const target = document.querySelector(href)
-        if (!target) return
-        e.preventDefault()
-        lenis.scrollTo(target as HTMLElement, { offset: -90 })
-      })
-    })
   }
 </script>

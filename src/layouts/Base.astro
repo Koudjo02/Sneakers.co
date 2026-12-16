@@ -19,13 +19,15 @@ const { title = 'Sneaker Co.' } = Astro.props
   import Lenis from 'lenis'
 
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  if (!reduced) {
+  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)').matches
+
+  // Lenis seulement sur desktop (molette). Sur mobile/tactile : scroll natif.
+  if (!reduced && finePointer) {
     const lenis = new Lenis({
       duration: 1.2,
       easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
       wheelMultiplier: 1,
-      touchMultiplier: 2,
     })
 
     function raf(time: number) {
@@ -34,7 +36,6 @@ const { title = 'Sneaker Co.' } = Astro.props
     }
     requestAnimationFrame(raf)
 
-    // ancres (#produits, #apropos...) → scroll fluide
     document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach((a) => {
       a.addEventListener('click', (e) => {
         const href = a.getAttribute('href')
