@@ -1,0 +1,168 @@
+---
+type Slide = {
+  word: string
+  image: string
+  alt?: string
+  bg: string
+  color?: string
+}
+
+type Props = {
+  slides?: Slide[]
+}
+
+const defaultSlides: Slide[] = [
+  { word: 'RUNNING', image: '/images/runner-01.jpg', alt: 'Runner 01', bg: '#1a1614', color: '#f5ede6' },
+  { word: 'LIFESTYLE', image: '/images/court-02.jpg', alt: 'Court 02', bg: '#f5ede6', color: '#1a1614' },
+  { word: 'TRAIL', image: '/images/trail-03.jpg', alt: 'Trail 03', bg: '#c8203a', color: '#ffffff' },
+  { word: 'STREET', image: '/images/street-04.jpg', alt: 'Street 04', bg: '#efe4dc', color: '#1a1614' },
+  { word: 'SNEAKERS', image: '/images/hero-portal.jpg', alt: 'Sneakers', bg: '#1a1614', color: '#f5ede6' },
+]
+
+const { slides = defaultSlides } = Astro.props
+---
+
+<section class="hscroll-root" data-count={slides.length}>
+  <ul class="hscroll-track">
+    {slides.map((s, i) => (
+      <li
+        class="hscroll-slide"
+        data-index={i}
+        style={`background:${s.bg};color:${s.color ?? '#111'}`}
+      >
+        <h2 class="hscroll-word" data-word={s.word}>{s.word}</h2>
+        <img class="hscroll-img" src={s.image} alt={s.alt ?? ''} loading="lazy" />
+      </li>
+    ))}
+  </ul>
+</section>
+
+<style>
+  .hscroll-root {
+    position: relative;
+    height: calc(100svh + (var(--n) * 100vh));
+  }
+  .hscroll-track {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    display: flex;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    will-change: transform;
+  }
+  .hscroll-slide {
+    position: relative;
+    flex: none;
+    width: 100vw;
+    height: 100svh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .hscroll-word {
+    position: relative;
+    z-index: 1;
+    font-family: 'Archivo Black', 'Arial Black', sans-serif;
+    font-weight: 900;
+    font-size: clamp(56px, 18vw, 240px);
+    line-height: 0.9;
+    letter-spacing: -0.04em;
+    margin: 0;
+    white-space: nowrap;
+    bottom: 5vh;
+    text-transform: uppercase;
+  }
+  .hscroll-img {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: clamp(280px, 50vw, 550px);
+    height: auto;
+    max-height: 70vh;
+    object-fit: contain;
+    z-index: 2;
+    filter: drop-shadow(0 30px 50px rgba(0, 0, 0, 0.25));
+  }
+  @media (max-width: 640px) {
+    .hscroll-img { width: 78vw; max-height: 55vh; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hscroll-root { height: auto; }
+    .hscroll-track {
+      position: static;
+      flex-direction: column;
+      height: auto;
+      transform: none !important;
+    }
+    .hscroll-slide { width: 100%; }
+  }
+</style>
+
+<script>
+  import Lenis from 'lenis'
+  import { animate, scroll } from 'motion'
+
+  const root = document.querySelector<HTMLElement>('.hscroll-root')
+  if (root) {
+    const ul = root.querySelector<HTMLUListElement>('.hscroll-track')!
+    const items = root.querySelectorAll<HTMLLIElement>('.hscroll-slide')
+    const n = items.length
+
+    root.style.setProperty('--n', String(n))
+
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const lenis = new Lenis({
+      duration: 1.2,
+      easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      smoothWheel: true,
+      wheelMultiplier: 1,
+      touchMultiplier: 2,
+    })
+    function raf(time: number) {
+      lenis.raf(time)
+      requestAnimationFrame(raf)
+    }
+    requestAnimationFrame(raf)
+
+    if (!reduced) {
+      const controls = animate(
+        ul,
+        { transform: ['none', `translateX(-${(n - 1) * 100}vw)`] },
+        { easing: (t: number) => t } as any
+      )
+      scroll(controls, { target: root as HTMLElement })
+
+      items.forEach((item, i) => {
+        const header = item.querySelector<HTMLElement>('.hscroll-word')
+        if (!header) return
+        const segment = 1 / n
+        scroll(
+          animate(header, { x: [800, -800] } as any),
+          {
+            target: root as HTMLElement,
+            offset: [
+              [i * segment, 1],
+              [(i + 1) * segment, 0],
+            ],
+          }
+        )
+      })
+    }
+
+    document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach((a) => {
+      a.addEventListener('click', (e) => {
+        const href = a.getAttribute('href')
+        if (!href || href === '#') return
+        const target = document.querySelector(href)
+        if (!target) return
+        e.preventDefault()
+        lenis.scrollTo(target as HTMLElement, { offset: -90 })
+      })
+    })
+  }
+</script>

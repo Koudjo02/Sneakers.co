@@ -1,0 +1,81 @@
+---
+type Props = {
+  items?: string[]
+  speed?: number       // durée d'un cycle en secondes
+  invert?: boolean     // true = fond noir, texte beige
+}
+const {
+  items = ['Running', 'Trail', 'Lifestyle', 'Street', 'Basket', 'Course', 'Urbain', 'Sport'],
+  speed = 45,
+  invert = false,
+} = Astro.props
+
+// on duplique pour boucler sans couture
+const loop = [...items, ...items]
+---
+
+<section
+  class:list={['tick-root', { 'tick-root--ink': invert }]}
+  aria-label="Catégories"
+>
+  <div class="tick-track" style={`--speed:${speed}s`}>
+    {loop.map((item, i) => (
+      <span class="tick-item" aria-hidden={i >= items.length}>
+        {item}
+        <span class="tick-star" aria-hidden="true">✶</span>
+      </span>
+    ))}
+  </div>
+</section>
+
+<style>
+  .tick-root {
+    overflow: hidden;
+    padding: 12px 0;
+    background: var(--bg-alt);
+    color: var(--ink);
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+  .tick-root--ink {
+    background: var(--ink);
+    color: var(--bg);
+    border-color: transparent;
+  }
+  .tick-track {
+    display: flex;
+    width: max-content;
+    animation: tick-scroll var(--speed, 45s) linear infinite;
+    will-change: transform;
+  }
+  .tick-root:hover .tick-track {
+    animation-play-state: paused;
+  }
+  .tick-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 22px;
+    padding-right: 22px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    color: var(--soft);
+  }
+  .tick-root--ink .tick-item {
+    color: rgba(245, 237, 230, 0.75);
+  }
+  .tick-star {
+    color: var(--red);
+    font-size: 10px;
+    opacity: 0.9;
+  }
+  @keyframes tick-scroll {
+    0%   { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .tick-track { animation: none; }
+  }
+</style>

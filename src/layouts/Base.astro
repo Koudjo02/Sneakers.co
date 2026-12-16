@@ -14,3 +14,36 @@ const { title = 'Sneaker Co.' } = Astro.props
     <slot />
   </body>
 </html>
+
+<script>
+  import Lenis from 'lenis'
+
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  if (!reduced) {
+    const lenis = new Lenis({
+      duration: 1.2,
+      easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      smoothWheel: true,
+      wheelMultiplier: 1,
+      touchMultiplier: 2,
+    })
+
+    function raf(time: number) {
+      lenis.raf(time)
+      requestAnimationFrame(raf)
+    }
+    requestAnimationFrame(raf)
+
+    // ancres (#produits, #apropos...) → scroll fluide
+    document.querySelectorAll<HTMLAnchorElement>('a[href^="#"]').forEach((a) => {
+      a.addEventListener('click', (e) => {
+        const href = a.getAttribute('href')
+        if (!href || href === '#') return
+        const target = document.querySelector(href)
+        if (!target) return
+        e.preventDefault()
+        lenis.scrollTo(target as HTMLElement, { offset: -90 })
+      })
+    })
+  }
+</script>
