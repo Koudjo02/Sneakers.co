@@ -1,11 +1,322 @@
 ---
-import Welcome from '../components/Welcome.astro';
-import Layout from '../layouts/Layout.astro';
-
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+import Base from '../layouts/Base.astro'
+import Navbar from '../components/Navbar.astro'
+import Hero from '../components/Hero.astro'
+import ProductGrid from '../components/ProductGrid.astro'
+import CartDrawer from '../components/CartDrawer.astro'
 ---
 
-<Layout>
-	<Welcome />
-</Layout>
+<Base title="Sneaker Co. — Chaussures de sport">
+  <Navbar />
+  <main>
+    <Hero />
+    <ProductGrid />
+
+    <section id="apropos" class="about-section">
+      <div class="about-wrap">
+        <div class="about-img-box">
+          <img src="/images/runner-01.jpg" alt="Chaussure de sport" loading="lazy" />
+        </div>
+
+        <div class="about-text">
+          <span class="eyebrow">À propos · Sneaker Co.</span>
+          <h2 class="display about-title">Une boutique, pas un entrepôt.</h2>
+
+          <p class="about-p">
+            Sneaker Co. est né d'un constat simple : trouver la bonne paire de chaussures de sport ne devrait pas
+            demander de parcourir dix boutiques en ligne. On sélectionne chaque modèle à la main, on le teste
+            sur route et en salle, et on ne garde que ceux qui tiennent vraiment la distance.
+          </p>
+
+          <p class="about-p">
+            Pas de stock géant, pas de promos artificielles. Juste une sélection courte, des prix justes et une
+            livraison rapide partout en Côte d'Ivoire — que tu sois à Abidjan ou à l'intérieur du pays.
+          </p>
+
+          <ul class="about-list">
+            <li><strong>Sélection testée</strong> — chaque paire est portée au moins 6 mois avant d'être validée.</li>
+            <li><strong>Livraison 48h</strong> — Abidjan en 24h, reste du pays en 48 à 72h.</li>
+            <li><strong>Authenticité garantie</strong> — uniquement des modèles officiels, jamais de contrefaçon.</li>
+            <li><strong>Commande simple</strong> — tu choisis, tu cliques, on confirme par WhatsApp.</li>
+          </ul>
+
+          <dl class="about-stats">
+            <div>
+              <dt>6+</dt>
+              <dd>mois de test avant chaque modèle</dd>
+            </div>
+            <div>
+              <dt>48h</dt>
+              <dd>livraison moyenne</dd>
+            </div>
+            <div>
+              <dt>100%</dt>
+              <dd>modèles authentiques</dd>
+            </div>
+            <div>
+              <dt>7j/7</dt>
+              <dd>réponse WhatsApp</dd>
+            </div>
+          </dl>
+
+          <a href="#contact" class="about-link">Nous écrire →</a>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact" class="contact-section">
+      <span class="eyebrow">Contact</span>
+      <h2 class="display contact-title">Une question ?</h2>
+      <p class="contact-p">Écris-nous sur WhatsApp, on répond dans la journée.</p>
+      <a href="https://wa.me/22565568733" target="_blank" rel="noopener" class="contact-btn">
+        Ouvrir WhatsApp →
+      </a>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>© 2026 Sneaker Co.</span>
+    <span>Produits · À propos · Contact</span>
+  </footer>
+
+  <CartDrawer />
+
+  <script>
+    const KEY = 'cart_v1'
+    const WA_NUMBER = '22565568733'
+
+    const getCart = () => { try { return JSON.parse(localStorage.getItem(KEY) || '[]') } catch { return [] } }
+    const setCart = (c: any) => { localStorage.setItem(KEY, JSON.stringify(c)); render() }
+
+    const drawer = document.getElementById('cart-drawer')!
+    const itemsEl = document.getElementById('cart-items')!
+    const totalEl = document.getElementById('cart-total')!
+    const countEl = document.getElementById('cart-count')!
+    const waEl = document.getElementById('cart-whatsapp') as HTMLAnchorElement
+    const fmt = new Intl.NumberFormat('fr-FR')
+
+    function render() {
+      const cart = getCart()
+      const count = cart.reduce((s: number, l: any) => s + l.qty, 0)
+      const total = cart.reduce((s: number, l: any) => s + l.qty * l.price, 0)
+      countEl.textContent = String(count)
+      totalEl.textContent = fmt.format(total) + ' F'
+
+      if (!cart.length) {
+        itemsEl.innerHTML = '<p class="cart-empty">Ton panier est vide.</p>'
+        waEl.style.opacity = '0.4'
+        waEl.style.pointerEvents = 'none'
+        return
+      }
+      waEl.style.opacity = '1'
+      waEl.style.pointerEvents = 'auto'
+      itemsEl.innerHTML = cart.map((l: any) => `
+        <div class="cart-line" style="display:flex;gap:14px;align-items:center">
+          <img src="${l.image}" alt="" style="width:64px!important;height:64px!important;max-width:64px!important;max-height:64px!important;object-fit:cover;border-radius:8px;flex:none" />
+          <div class="cart-line-info" style="flex:1;min-width:0">
+            <p class="cart-line-name">${l.name}</p>
+            <p class="cart-line-meta">${fmt.format(l.price)} F × ${l.qty}</p>
+          </div>
+          <button class="remove-btn cart-line-remove" data-id="${l.id}">Retirer</button>
+        </div>
+      `).join('')
+
+      const text = encodeURIComponent(
+        'Bonjour ! Je veux commander :\n' +
+        cart.map((l: any) => `- ${l.name} × ${l.qty} (${fmt.format(l.price * l.qty)} F)`).join('\n') +
+        `\n\nTotal : ${fmt.format(total)} F`
+      )
+      waEl.href = `https://wa.me/${WA_NUMBER}?text=${text}`
+    }
+
+    function addToCart(id: string, name: string, price: number, image: string) {
+      const cart = getCart()
+      const found = cart.find((l: any) => l.id === id)
+      if (found) found.qty += 1
+      else cart.push({ id, name, price, image, qty: 1 })
+      setCart(cart)
+    }
+
+    document.querySelectorAll('.add-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const b = btn as HTMLButtonElement
+        const card = b.closest('[data-product]')!
+        const img = card.querySelector('img')?.getAttribute('src') || ''
+        addToCart(b.dataset.id!, b.dataset.name!, Number(b.dataset.price), img)
+        const old = b.textContent
+        b.textContent = '✓ Ajouté'
+        setTimeout(() => { b.textContent = old }, 1400)
+      })
+    })
+
+    itemsEl.addEventListener('click', (e) => {
+      const btn = (e.target as HTMLElement).closest('.remove-btn') as HTMLButtonElement | null
+      if (!btn) return
+      setCart(getCart().filter((l: any) => l.id !== btn.dataset.id))
+    })
+
+    // OUVERTURE / FERMETURE DU PANIER (classe .open sur CartDrawer)
+    const openCart = () => {
+      drawer.classList.add('open')
+      drawer.setAttribute('aria-hidden', 'false')
+    }
+    const closeCart = () => {
+      drawer.classList.remove('open')
+      drawer.setAttribute('aria-hidden', 'true')
+    }
+
+    document.getElementById('cart-btn')?.addEventListener('click', openCart)
+    document.getElementById('cart-close')?.addEventListener('click', closeCart)
+    document.getElementById('cart-backdrop')?.addEventListener('click', closeCart)
+    window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeCart() })
+
+    render()
+  </script>
+</Base>
+
+<style>
+  .about-section {
+    background: var(--bg-alt);
+    padding: clamp(72px, 9vw, 136px) var(--g);
+  }
+  .about-wrap {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 40px;
+    align-items: center;
+  }
+  @media (min-width: 768px) {
+    .about-wrap { grid-template-columns: 1fr 1.15fr; gap: 64px; }
+  }
+  .about-img-box {
+    width: 100%;
+    max-width: 460px;
+    height: 520px;
+    margin: 0 auto;
+    border-radius: 24px;
+    overflow: hidden;
+    background: var(--bg);
+  }
+  .about-img-box img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+  .about-title {
+    font-size: clamp(30px, 3.6vw, 54px);
+    margin-top: 16px;
+  }
+  .about-p {
+    margin-top: 16px;
+    max-width: 52ch;
+    line-height: 1.65;
+    color: var(--soft);
+    font-size: 15px;
+  }
+  .about-list {
+    list-style: none;
+    padding: 0;
+    margin: 24px 0 0;
+    display: grid;
+    gap: 10px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--ink);
+  }
+  .about-list li {
+    padding-left: 18px;
+    position: relative;
+  }
+  .about-list li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 8px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--red);
+  }
+  .about-list strong { font-weight: 700; }
+  .about-stats {
+    margin: 28px 0 0;
+    padding: 20px 0 0;
+    border-top: 1px solid var(--line);
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 18px;
+  }
+  @media (min-width: 640px) {
+    .about-stats { grid-template-columns: repeat(4, 1fr); }
+  }
+  .about-stats dt {
+    font-family: 'Archivo Black', 'Arial Black', sans-serif;
+    font-size: clamp(22px, 2.2vw, 32px);
+    line-height: 1;
+  }
+  .about-stats dd {
+    margin: 6px 0 0;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--soft);
+    line-height: 1.4;
+  }
+  .about-link {
+    display: inline-block;
+    margin-top: 28px;
+    padding-bottom: 6px;
+    border-bottom: 2px solid var(--red);
+    font-size: clamp(16px, 1.5vw, 22px);
+    font-weight: 700;
+    text-decoration: none;
+    color: var(--ink);
+  }
+
+  .contact-section {
+    padding: clamp(72px, 9vw, 136px) var(--g);
+    text-align: center;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+  .contact-title {
+    font-size: clamp(32px, 4.8vw, 72px);
+    margin-top: 16px;
+  }
+  .contact-p {
+    margin-top: 20px;
+    color: var(--soft);
+  }
+  .contact-btn {
+    display: inline-block;
+    margin-top: 32px;
+    height: 48px;
+    line-height: 48px;
+    padding: 0 28px;
+    border-radius: 999px;
+    background: var(--red);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    text-decoration: none;
+  }
+
+  .site-footer {
+    padding: 40px var(--g);
+    border-top: 1px solid var(--line);
+    font-size: 13px;
+    color: var(--soft);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 12px;
+    max-width: 1300px;
+    margin: 0 auto;
+  }
+</style>

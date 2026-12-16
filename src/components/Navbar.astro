@@ -1,0 +1,163 @@
+---
+const links = [
+  ['produits', 'Produits'],
+  ['apropos', 'À propos'],
+  ['contact', 'Contact'],
+]
+---
+
+<header class="nav-fixed">
+  <div id="nav" class="nav-bar">
+    <a href="#" class="nav-logo">
+      <span class="nav-dot"></span>
+      SNEAKER CO.
+    </a>
+
+    <nav class="nav-links">
+      {links.map(([id, label]) => (
+        <a href={`#${id}`} class="nav-link">{label}</a>
+      ))}
+    </nav>
+
+    <button type="button" id="cart-btn" class="nav-cart">
+      Panier
+      <span id="cart-count" class="nav-count">0</span>
+    </button>
+  </div>
+</header>
+
+<!-- Espace pour que le contenu ne passe pas sous la navbar -->
+<div class="nav-spacer"></div>
+
+<style>
+  .nav-fixed {
+    position: fixed;
+    top: 16px;
+    left: 0;
+    right: 0;
+    z-index: 50;
+    padding: 0 16px;
+    pointer-events: none;
+  }
+  .nav-bar {
+    pointer-events: auto;
+    max-width: 1200px;
+    margin: 0 auto;
+    height: 56px;
+    padding: 0 14px;
+    border-radius: 999px;
+    background: rgba(245, 237, 230, 0.85);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    transition: box-shadow 0.3s ease;
+  }
+  .nav-logo {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+    color: var(--ink);
+    font-family: 'Archivo Black', 'Arial Black', sans-serif;
+    font-size: 13px;
+    letter-spacing: 0.08em;
+  }
+  .nav-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--red);
+    flex: none;
+  }
+  .nav-links {
+    display: none;
+    align-items: center;
+    gap: 4px;
+    background: rgba(239, 228, 220, 0.7);
+    border-radius: 999px;
+    padding: 4px;
+  }
+  @media (min-width: 768px) {
+    .nav-links { display: flex; }
+  }
+  .nav-link {
+    height: 34px;
+    padding: 0 16px;
+    display: inline-flex;
+    align-items: center;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--soft);
+    transition: background 0.2s, color 0.2s;
+  }
+  .nav-link:hover {
+    background: var(--bg);
+    color: var(--ink);
+  }
+  .nav-cart {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 38px;
+    padding: 0 6px 0 16px;
+    border-radius: 999px;
+    border: 0;
+    cursor: pointer;
+    background: var(--ink);
+    color: var(--bg);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    transition: filter 0.2s;
+  }
+  .nav-cart:hover { filter: brightness(1.15); }
+  .nav-count {
+    display: grid;
+    place-items: center;
+    min-width: 26px;
+    height: 26px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: var(--red);
+    color: #fff;
+    font-size: 11px;
+    font-variant-numeric: tabular-nums;
+  }
+  .nav-spacer { height: 84px; }
+</style>
+
+<script>
+  const nav = document.getElementById('nav')!
+  const onScroll = () => {
+    nav.style.boxShadow = window.scrollY > 40 ? '0 12px 40px rgba(26,22,20,0.14)' : 'none'
+  }
+  onScroll()
+  window.addEventListener('scroll', onScroll, { passive: true })
+
+  // OUVERTURE / FERMETURE DU PANIER
+  const drawer = document.getElementById('cart-drawer')
+  const openCart = () => {
+    if (!drawer) return
+    drawer.classList.add('open')
+    drawer.setAttribute('aria-hidden', 'false')
+  }
+  const closeCart = () => {
+    if (!drawer) return
+    drawer.classList.remove('open')
+    drawer.setAttribute('aria-hidden', 'true')
+  }
+
+  document.getElementById('cart-btn')?.addEventListener('click', openCart)
+  document.getElementById('cart-close')?.addEventListener('click', closeCart)
+  document.getElementById('cart-backdrop')?.addEventListener('click', closeCart)
+  window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeCart() })
+</script>
