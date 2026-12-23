@@ -5,7 +5,12 @@ const fmt = new Intl.NumberFormat('fr-FR')
 ---
 
 <article class="product-card" data-product={product.id}>
-  <div class="product-img-wrap">
+  <button
+    type="button"
+    class="product-img-wrap"
+    data-open-modal={product.id}
+    aria-label={`Voir les détails de ${product.name}`}
+  >
     <img
       src={product.image}
       alt={product.name}
@@ -13,7 +18,8 @@ const fmt = new Intl.NumberFormat('fr-FR')
       class="product-img"
     />
     <span class="product-cat">{product.category}</span>
-  </div>
+    <span class="product-more">Voir détails</span>
+  </button>
 
   <div class="product-row">
     <h3 class="display product-name">{product.name}</h3>
@@ -25,11 +31,9 @@ const fmt = new Intl.NumberFormat('fr-FR')
   <button
     type="button"
     class="add-btn"
-    data-id={product.id}
-    data-name={product.name}
-    data-price={product.price}
+    data-open-modal={product.id}
   >
-    Ajouter au panier
+    Choisir la taille
   </button>
 </article>
 
@@ -41,24 +45,21 @@ const fmt = new Intl.NumberFormat('fr-FR')
     min-width: 0;
     width: 100%;
   }
-
-  /* LA CORRECTION EST ICI : hauteur fixe + overflow hidden */
   .product-img-wrap {
     position: relative;
     width: 100%;
-    height: 280px; /* hauteur fixe garantie */
+    height: 280px;
     border-radius: 24px;
     overflow: hidden;
     background: var(--bg-alt);
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    display: block;
   }
-
   @media (min-width: 768px) {
-    .product-img-wrap {
-      height: 320px;
-    }
+    .product-img-wrap { height: 320px; }
   }
-
-  /* L'image remplit exactement le cadre sans se déformer */
   .product-img {
     width: 100%;
     height: 100%;
@@ -67,10 +68,7 @@ const fmt = new Intl.NumberFormat('fr-FR')
     display: block;
     transition: transform 0.7s ease;
   }
-
-  .product-card:hover .product-img {
-    transform: scale(1.06);
-  }
+  .product-img-wrap:hover .product-img { transform: scale(1.06); }
 
   .product-cat {
     position: absolute;
@@ -85,6 +83,28 @@ const fmt = new Intl.NumberFormat('fr-FR')
     letter-spacing: 0.14em;
     text-transform: uppercase;
   }
+  .product-more {
+    position: absolute;
+    left: 50%;
+    bottom: 14px;
+    transform: translate(-50%, 8px);
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: var(--ink);
+    color: var(--bg);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity 0.25s ease, transform 0.3s cubic-bezier(.2,.8,.2,1);
+    pointer-events: none;
+  }
+  .product-img-wrap:hover .product-more {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
 
   .product-row {
     display: flex;
@@ -93,19 +113,16 @@ const fmt = new Intl.NumberFormat('fr-FR')
     gap: 8px;
     margin-top: 4px;
   }
-
   .product-name {
     font-size: 18px;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
-
   .product-price {
     font-size: 16px;
     white-space: nowrap;
   }
-
   .product-tagline {
     font-size: 13px;
     line-height: 1.4;
@@ -113,7 +130,6 @@ const fmt = new Intl.NumberFormat('fr-FR')
     min-height: 2.8em;
     margin: 0;
   }
-
   .add-btn {
     margin-top: auto;
     height: 42px;
@@ -128,8 +144,5 @@ const fmt = new Intl.NumberFormat('fr-FR')
     border: 0;
     transition: filter 0.2s;
   }
-
-  .add-btn:hover {
-    filter: brightness(1.15);
-  }
+  .add-btn:hover { filter: brightness(1.15); }
 </style>

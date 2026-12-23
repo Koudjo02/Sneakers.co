@@ -1,10 +1,12 @@
 ---
 import Base from '../layouts/Base.astro'
+import { products } from '../data/products'
 import Navbar from '../components/Navbar.astro'
 import HorizontalShoes from '../components/HorizontalShoes.astro'
 import PortalReveal from '../components/PortalReveal.astro'
 import ProductGrid from '../components/ProductGrid.astro'
 import CartDrawer from '../components/CartDrawer.astro'
+import ProductModal from '../components/ProductModal.astro'
 ---
 
 <Base title="Sneaker Co. — Chaussures de sport">
@@ -98,98 +100,188 @@ import CartDrawer from '../components/CartDrawer.astro'
     <span>Produits · À propos · Contact</span>
   </footer>
 
+    <ProductModal />
+
   <CartDrawer />
 
-  <script>
-    const KEY = 'cart_v1'
-    const WA_NUMBER = '22565568733'
+<script type="application/json" id="products-data" set:html={JSON.stringify(products)} />
 
-    const getCart = () => { try { return JSON.parse(localStorage.getItem(KEY) || '[]') } catch { return [] } }
-    const setCart = (c: any) => { localStorage.setItem(KEY, JSON.stringify(c)); render() }
+<script>
+  const productsEl = document.getElementById('products-data')
+  const products: any[] = productsEl ? JSON.parse(productsEl.textContent || '[]') : []
+  const byId = (id: string) => products.find((p) => p.id === id)
 
-    const drawer = document.getElementById('cart-drawer')!
-    const itemsEl = document.getElementById('cart-items')!
-    const totalEl = document.getElementById('cart-total')!
-    const countEl = document.getElementById('cart-count')!
-    const waEl = document.getElementById('cart-whatsapp') as HTMLAnchorElement
-    const fmt = new Intl.NumberFormat('fr-FR')
+  const KEY = 'cart_v1'
+  const WA_NUMBER = '22565568733'
 
-    function render() {
-      const cart = getCart()
-      const count = cart.reduce((s: number, l: any) => s + l.qty, 0)
-      const total = cart.reduce((s: number, l: any) => s + l.qty * l.price, 0)
-      countEl.textContent = String(count)
-      totalEl.textContent = fmt.format(total) + ' F'
+  const getCart = () => {
+    try {
+      const raw = JSON.parse(localStorage.getItem(KEY) || '[]')
+      // nettoie les vieilles lignes sans taille
+      return raw.filter((l: any) => l && l.id && l.size)
+    } catch { return [] }
+  }
+  const setCart = (c: any) => { localStorage.setItem(KEY, JSON.stringify(c)); render() }
 
-      if (!cart.length) {
-        itemsEl.innerHTML = '<p class="cart-empty">Ton panier est vide.</p>'
-        waEl.style.opacity = '0.4'
-        waEl.style.pointerEvents = 'none'
-        return
-      }
-      waEl.style.opacity = '1'
-      waEl.style.pointerEvents = 'auto'
-      itemsEl.innerHTML = cart.map((l: any) => `
-        <div class="cart-line" style="display:flex;gap:14px;align-items:center">
-          <img src="${l.image}" alt="" style="width:64px!important;height:64px!important;max-width:64px!important;max-height:64px!important;object-fit:cover;border-radius:8px;flex:none" />
-          <div class="cart-line-info" style="flex:1;min-width:0">
-            <p class="cart-line-name">${l.name}</p>
-            <p class="cart-line-meta">${fmt.format(l.price)} F × ${l.qty}</p>
-          </div>
-          <button class="remove-btn cart-line-remove" data-id="${l.id}">Retirer</button>
+  const itemsEl = document.getElementById('cart-items')!
+  const totalEl = document.getElementById('cart-total')!
+  const countEl = document.getElementById('cart-count')!
+  const waEl = document.getElementById('cart-whatsapp') as HTMLAnchorElement
+  const fmt = new Intl.NumberFormat('fr-FR')
+
+  function render() {
+    const cart = getCart()
+    const count = cart.reduce((s: number, l: any) => s + l.qty, 0)
+    const total = cart.reduce((s: number, l: any) => s + l.qty * l.price, 0)
+    countEl.textContent = String(count)
+    totalEl.textContent = fmt.format(total) + ' F'
+
+    if (!cart.length) {
+      itemsEl.innerHTML = '<p class="cart-empty">Ton panier est vide.</p>'
+      waEl.style.opacity = '0.4'
+      waEl.style.pointerEvents = 'none'
+      return
+    }
+    waEl.style.opacity = '1'
+    waEl.style.pointerEvents = 'auto'
+
+    itemsEl.innerHTML = cart.map((l: any) => `
+      <div class="cart-line" style="display:flex;gap:14px;align-items:center">
+        <img src="${l.image}" alt="" style="width:64px!important;height:64px!important;max-width:64px!important;max-height:64px!important;object-fit:cover;border-radius:8px;flex:none" />
+        <div class="cart-line-info" style="flex:1;min-width:0">
+          <p class="cart-line-name">${l.name}</p>
+          <p class="cart-line-meta">Taille ${l.size} · ${fmt.format(l.price)} F × ${l.qty}</p>
         </div>
-      `).join('')
+        <button class="remove-btn cart-line-remove" data-id="${l.id}" data-size="${l.size}">Retirer</button>
+      </div>
+    `).join('')
 
-      const text = encodeURIComponent(
-        'Bonjour ! Je veux commander :\n' +
-        cart.map((l: any) => `- ${l.name} × ${l.qty} (${fmt.format(l.price * l.qty)} F)`).join('\n') +
-        `\n\nTotal : ${fmt.format(total)} F`
-      )
-      waEl.href = `https://wa.me/${WA_NUMBER}?text=${text}`
-    }
+    const text = encodeURIComponent(
+      'Bonjour ! Je veux commander :\n' +
+      cart.map((l: any) => `- ${l.name} (taille ${l.size}) × ${l.qty} → ${fmt.format(l.price * l.qty)} F`).join('\n') +
+      `\n\nTotal : ${fmt.format(total)} F`
+    )
+    waEl.href = `https://wa.me/${WA_NUMBER}?text=${text}`
+  }
 
-    function addToCart(id: string, name: string, price: number, image: string) {
-      const cart = getCart()
-      const found = cart.find((l: any) => l.id === id)
-      if (found) found.qty += 1
-      else cart.push({ id, name, price, image, qty: 1 })
-      setCart(cart)
-    }
+  function addToCart(id: string, name: string, price: number, image: string, size: string) {
+    const cart = getCart()
+    const found = cart.find((l: any) => l.id === id && l.size === size)
+    if (found) found.qty += 1
+    else cart.push({ id, name, price, image, size, qty: 1 })
+    setCart(cart)
+  }
 
-    document.querySelectorAll('.add-btn').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const b = btn as HTMLButtonElement
-        const card = b.closest('[data-product]')!
-        const img = card.querySelector('img')?.getAttribute('src') || ''
-        addToCart(b.dataset.id!, b.dataset.name!, Number(b.dataset.price), img)
-        const old = b.textContent
-        b.textContent = '✓ Ajouté'
-        setTimeout(() => { b.textContent = old }, 1400)
+  // ---- Choix de taille sur les cartes produit ----
+  const chosenSize: Record<string, string> = {}
+  document.querySelectorAll<HTMLElement>('.size-row').forEach((row) => {
+    const pid = row.dataset.sizes!
+    row.querySelectorAll<HTMLButtonElement>('.size-chip').forEach((chip) => {
+      chip.addEventListener('click', () => {
+        row.querySelectorAll('.size-chip').forEach((c) => c.classList.remove('active'))
+        chip.classList.add('active')
+        chosenSize[pid] = chip.dataset.size!
       })
     })
+  })
 
-    itemsEl.addEventListener('click', (e) => {
-      const btn = (e.target as HTMLElement).closest('.remove-btn') as HTMLButtonElement | null
-      if (!btn) return
-      setCart(getCart().filter((l: any) => l.id !== btn.dataset.id))
+  // ---- Retirer une ligne ----
+  itemsEl.addEventListener('click', (e) => {
+    const btn = (e.target as HTMLElement).closest('.remove-btn') as HTMLButtonElement | null
+    if (!btn) return
+    setCart(getCart().filter((l: any) => !(l.id === btn.dataset.id && l.size === btn.dataset.size)))
+  })
+
+  // ---- Panier (ouverture / fermeture) ----
+  const drawer = document.getElementById('cart-drawer')!
+  const openCart = () => { drawer.classList.add('open'); drawer.setAttribute('aria-hidden', 'false') }
+  const closeCart = () => { drawer.classList.remove('open'); drawer.setAttribute('aria-hidden', 'true') }
+  document.getElementById('cart-btn')?.addEventListener('click', openCart)
+  document.getElementById('cart-close')?.addEventListener('click', closeCart)
+  document.getElementById('cart-backdrop')?.addEventListener('click', closeCart)
+
+  // ---- Modal produit ----
+  const modal = document.getElementById('product-modal')!
+  const pmImage = document.getElementById('pm-image') as HTMLImageElement
+  const pmName = document.getElementById('pm-name')!
+  const pmTagline = document.getElementById('pm-tagline')!
+  const pmDesc = document.getElementById('pm-desc')!
+  const pmCategory = document.getElementById('pm-category')!
+  const pmSpecs = document.getElementById('pm-specs')!
+  const pmSizes = document.getElementById('pm-sizes')!
+  const pmPrice = document.getElementById('pm-price')!
+  const pmAdd = document.getElementById('pm-add') as HTMLButtonElement
+  let currentId = ''
+  let currentSize = ''
+
+  function setActiveSize(size: string) {
+    currentSize = size
+    pmSizes.querySelectorAll<HTMLButtonElement>('.pm-size').forEach((b) => {
+      b.classList.toggle('active', b.dataset.size === size)
     })
+    pmAdd.disabled = false
+  }
 
-    const openCart = () => {
-      drawer.classList.add('open')
-      drawer.setAttribute('aria-hidden', 'false')
-    }
-    const closeCart = () => {
-      drawer.classList.remove('open')
-      drawer.setAttribute('aria-hidden', 'true')
-    }
+  // délégation : un seul écouteur pour toutes les tailles, même générées dynamiquement
+  pmSizes.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest('.pm-size') as HTMLButtonElement | null
+    if (!b) return
+    setActiveSize(b.dataset.size!)
+  })
 
-    document.getElementById('cart-btn')?.addEventListener('click', openCart)
-    document.getElementById('cart-close')?.addEventListener('click', closeCart)
-    document.getElementById('cart-backdrop')?.addEventListener('click', closeCart)
-    window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeCart() })
+  const openModal = (id: string) => {
+    const p = byId(id)
+    if (!p) return
+    currentId = id
+    currentSize = ''
 
-    render()
-  </script>
+    pmImage.src = p.image
+    pmImage.alt = p.name
+    pmName.textContent = p.name
+    pmTagline.textContent = p.tagline
+    pmDesc.textContent = p.description
+    pmCategory.textContent = p.category
+    pmPrice.textContent = fmt.format(p.price) + ' F'
+
+    pmSpecs.innerHTML = p.specs.map((s: any) => `<div><dt>${s.label}</dt><dd>${s.value}</dd></div>`).join('')
+    pmSizes.innerHTML = p.sizes
+      .map((sz: string) => `<button type="button" class="pm-size" data-size="${sz}">${sz}</button>`)
+      .join('')
+
+    pmAdd.disabled = true
+    pmAdd.textContent = 'Ajouter au panier'
+    modal.classList.add('open')
+    modal.setAttribute('aria-hidden', 'false')
+    document.body.style.overflow = 'hidden'
+  }
+
+  const closeModal = () => {
+    modal.classList.remove('open')
+    modal.setAttribute('aria-hidden', 'true')
+    document.body.style.overflow = ''
+  }
+
+  modal.querySelectorAll('[data-close]').forEach((el) => el.addEventListener('click', closeModal))
+  document.querySelectorAll<HTMLElement>('[data-open-modal]').forEach((btn) => {
+    btn.addEventListener('click', () => openModal(btn.dataset.openModal!))
+  })
+
+  pmAdd.addEventListener('click', () => {
+    if (!currentSize) return
+    const p = byId(currentId)
+    if (!p) return
+    addToCart(p.id, p.name, p.price, p.image, currentSize)
+    pmAdd.textContent = '✓ Ajouté'
+    setTimeout(() => { pmAdd.textContent = 'Ajouter au panier'; closeModal() }, 900)
+  })
+
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { closeModal(); closeCart() }
+  })
+
+  // au démarrage : nettoie le panier et affiche
+  setCart(getCart())
+</script>
 </Base>
 
 <style>
